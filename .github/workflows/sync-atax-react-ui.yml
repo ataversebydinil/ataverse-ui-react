@@ -28,10 +28,14 @@ jobs:
       - name: Sync exact ATAX TypeScript + React UI files
         run: |
           set -euo pipefail
-          rm -rf src public shared
+          rm -rf src public shared tools
           cp -r _atax_upstream/src ./src
           if [ -d _atax_upstream/public ]; then cp -r _atax_upstream/public ./public; fi
           if [ -d _atax_upstream/shared ]; then cp -r _atax_upstream/shared ./shared; fi
+          if [ -d _atax_upstream/tools/atax-mcp ]; then
+            mkdir -p tools/atax-mcp
+            cp _atax_upstream/tools/atax-mcp/provider-manifests.mjs tools/atax-mcp/provider-manifests.mjs
+          fi
           cp _atax_upstream/index.html ./index.html
           cp _atax_upstream/vite.config.ts ./vite.config.ts
           cp _atax_upstream/tsconfig.json ./tsconfig.json
