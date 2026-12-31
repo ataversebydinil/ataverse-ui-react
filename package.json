@@ -1,0 +1,39 @@
+{
+  "name": "atax-substrate-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test worker-dashboard.test.ts browser/*.test.ts server/*.test.ts shared/core/*.test.mjs shared/neura/indra-contract.test.mjs tools/atax-mcp/*.test.mjs tools/atax-mcp/elements/hydra-gravity-routing.test.mjs",
+    "test:settings": "node --import tsx --test server/settingsControlPlane.test.ts server/vaultAndAuth.test.ts",
+    "test:shared-core": "node --test shared/core/shared-core-parity.test.mjs shared/neura/indra-contract.test.mjs tools/atax-mcp/shared-core-routes.test.mjs tools/atax-mcp/gravity-engine.test.mjs tools/atax-mcp/gravity-only-migration.test.mjs tools/atax-mcp/intelligence-routing.test.mjs tools/atax-mcp/indra-unified-intelligence.test.mjs",
+    "build:shared-core": "node scripts/build-shared-core-release.mjs"
+  },
+  "dependencies": {
+    "@ultrst-armada/floks": "2.0.48",
+    "@types/express": "^5.0.6",
+    "@xyflow/react": "^13.0.2",
+    "acorn": "^8.19.0",
+    "clsx": "^2.1.1",
+    "express": "^5.3.0",
+    "lucide-react": "^1.16.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
