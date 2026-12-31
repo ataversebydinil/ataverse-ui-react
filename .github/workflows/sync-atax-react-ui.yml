@@ -25,29 +25,90 @@ jobs:
           ref: main
           path: _atax_upstream
 
-      - name: Sync exact ATAX TypeScript + React UI files
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync exact ATAX TypeScript + React UI and transitive imports
         run: |
           set -euo pipefail
-          rm -rf src public shared tools
+          rm -rf src public shared tools server
           cp -r _atax_upstream/src ./src
           if [ -d _atax_upstream/public ]; then cp -r _atax_upstream/public ./public; fi
           if [ -d _atax_upstream/shared ]; then cp -r _atax_upstream/shared ./shared; fi
-          if [ -d _atax_upstream/tools/atax-mcp ]; then
-            mkdir -p tools/atax-mcp
-            cp _atax_upstream/tools/atax-mcp/provider-manifests.mjs tools/atax-mcp/provider-manifests.mjs
-          fi
           cp _atax_upstream/index.html ./index.html
           cp _atax_upstream/vite.config.ts ./vite.config.ts
           cp _atax_upstream/tsconfig.json ./tsconfig.json
           cp _atax_upstream/package.json ./package.json
           cp _atax_upstream/package-lock.json ./package-lock.json
           if [ -f _atax_upstream/metadata.json ]; then cp _atax_upstream/metadata.json ./metadata.json; fi
-          rm -rf _atax_upstream
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const upstreamRoot = path.resolve('_atax_upstream');
+          const targetRoot = path.resolve('.');
+          const exts = ['', '.ts', '.tsx', '.js', '.mjs', '.cjs', '.json', '/index.ts', '/index.tsx', '/index.js', '/index.mjs'];
+          const visited = new Set();
+          const queue = [];
+
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (/\.(ts|tsx|js|mjs|cjs)$/.test(entry.name)) {
+                const rel = path.relative(targetRoot, full);
+                if (!visited.has(rel)) {
+                  visited.add(rel);
+                  queue.push(rel);
+                }
+              }
+            }
+          }
+
+          walk(path.join(targetRoot, 'src'));
+          walk(path.join(targetRoot, 'shared'));
+
+          const importRe = /(?:from\s+['"]|import\s*\(\s*['"]|import\s+['"]|require\s*\(\s*['"])(\.[^'"]+)['"]/g;
+          let copiedExtra = 0;
+
+          while (queue.length > 0) {
+            const relFile = queue.shift();
+            const fullFile = path.join(targetRoot, relFile);
+            if (!fs.existsSync(fullFile)) continue;
+            const content = fs.readFileSync(fullFile, 'utf8');
+            let m;
+            while ((m = importRe.exec(content)) !== null) {
+              const spec = m[1];
+              const baseDir = path.dirname(path.join(upstreamRoot, relFile));
+              const rawTarget = path.resolve(baseDir, spec);
+              for (const ext of exts) {
+                const candidate = rawTarget + ext;
+                if (candidate.startsWith(upstreamRoot) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+                  const relCand = path.relative(upstreamRoot, candidate);
+                  const destCand = path.join(targetRoot, relCand);
+                  if (!fs.existsSync(destCand)) {
+                    fs.mkdirSync(path.dirname(destCand), { recursive: true });
+                    fs.copyFileSync(candidate, destCand);
+                    copiedExtra++;
+                    console.log('Copied transitive dependency:', relCand);
+                  }
+                  if (!visited.has(relCand) && /\.(ts|tsx|js|mjs|cjs)$/.test(relCand)) {
+                    visited.add(relCand);
+                    queue.push(relCand);
+                  }
+                  break;
+                }
+              }
+            }
+          }
+          console.log('Total extra transitive files copied:', copiedExtra);
+          EOF
+
+          rm -rf _atax_upstream
 
       - name: Install dependencies and verify Vite React build
         run: |
