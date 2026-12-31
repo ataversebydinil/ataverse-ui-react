@@ -1,0 +1,63 @@
+name: Sync Exact ATAX React UI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/sync-atax-react-ui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ataverse-ui-react
+        uses: actions/checkout@v4
+
+      - name: Checkout dinilmusick/ATAX (source React UI)
+        uses: actions/checkout@v4
+        with:
+          repository: dinilmusick/ATAX
+          ref: main
+          path: _atax_upstream
+
+      - name: Sync exact ATAX TypeScript + React UI files
+        run: |
+          set -euo pipefail
+          rm -rf src public shared
+          cp -r _atax_upstream/src ./src
+          if [ -d _atax_upstream/public ]; then cp -r _atax_upstream/public ./public; fi
+          if [ -d _atax_upstream/shared ]; then cp -r _atax_upstream/shared ./shared; fi
+          cp _atax_upstream/index.html ./index.html
+          cp _atax_upstream/vite.config.ts ./vite.config.ts
+          cp _atax_upstream/tsconfig.json ./tsconfig.json
+          cp _atax_upstream/package.json ./package.json
+          cp _atax_upstream/package-lock.json ./package-lock.json
+          if [ -f _atax_upstream/metadata.json ]; then cp _atax_upstream/metadata.json ./metadata.json; fi
+          rm -rf _atax_upstream
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and verify Vite React build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit and push synced React UI to main
+        run: |
+          git config user.name "ATAVERSE Sync Bot"
+          git config user.email "bot@ataverse.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No UI changes to commit."
+            exit 0
+          fi
+          git commit -m "feat: sync exact TypeScript React UI (Watch Face + Constellations) from dinilmusick/ATAX"
+          git push origin main
