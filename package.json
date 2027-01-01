@@ -16,6 +16,9 @@
     "check:downloads": "node scripts/check-download-links.mjs"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@ultrst-armada/floks": "2.0.48",
     "@types/express": "^5.0.6",
     "@xyflow/react": "^13.0.2",
