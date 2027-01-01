@@ -4,7 +4,7 @@ export interface ProviderMetadataFieldSpec {
   type?: string;
   placeholder?: string;
   required?: boolean;
-  options?: Array<{ value: string; label: string }>;
+  options?: string[];
   defaultValue?: string;
   hint?: string;
 }
