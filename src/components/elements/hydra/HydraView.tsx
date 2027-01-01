@@ -251,7 +251,7 @@ node.heads.length === 0
 : 'bg-sky-400';
 return {
 id: node.folder.folderId,
-label: shortConstellationLabel(node.folder.name),
+title: shortConstellationLabel(node.folder.name),
 subtitle: mainHead ? `MAIN: ${mainHead.label} (${node.heads.length} heads)` : 'No Heads configured',
 icon: <Folder className="h-5 w-5 text-sky-300" />,
 badge: `${node.heads.length}`,
@@ -264,7 +264,7 @@ onDoubleClick: () => setSelectedFolderId(node.folder.folderId),
 return [
 {
 id: 'hydra-folders',
-title: 'Hydra Folders',
+label: 'Hydra Folders',
 items,
 },
 ];

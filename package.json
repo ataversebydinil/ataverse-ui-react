@@ -9,13 +9,17 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test worker-dashboard.test.ts browser/*.test.ts server/*.test.ts shared/core/*.test.mjs shared/neura/indra-contract.test.mjs tools/atax-mcp/*.test.mjs tools/atax-mcp/elements/hydra-gravity-routing.test.mjs",
+    "test": "node --import tsx --test worker-dashboard.test.ts browser/*.test.ts server/*.test.ts shared/neura/indra-contract.test.mjs tools/atax-mcp/*.test.mjs tools/atax-mcp/elements/hydra-gravity-routing.test.mjs",
     "test:settings": "node --import tsx --test server/settingsControlPlane.test.ts server/vaultAndAuth.test.ts",
     "test:shared-core": "node --test shared/core/shared-core-parity.test.mjs shared/neura/indra-contract.test.mjs tools/atax-mcp/shared-core-routes.test.mjs tools/atax-mcp/gravity-engine.test.mjs tools/atax-mcp/gravity-only-migration.test.mjs tools/atax-mcp/intelligence-routing.test.mjs tools/atax-mcp/indra-unified-intelligence.test.mjs",
     "build:shared-core": "node scripts/build-shared-core-release.mjs",
-    "check:downloads": "node scripts/check-download-links.mjs"
+    "check:downloads": "node scripts/check-download-links.mjs",
+    "test:backend-parity:skipped": "echo \"SKIPPED in FE-subset repo: shared/core/shared-core-parity.test.mjs checks dinilmusick/ATAX backend controlPlanePath files (backend=Blood/KloksBLOOD)\""
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@ultrst-armada/floks": "2.0.48",
     "@types/express": "^5.0.6",
     "@xyflow/react": "^13.0.2",

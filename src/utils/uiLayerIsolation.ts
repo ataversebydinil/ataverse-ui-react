@@ -8,7 +8,7 @@ export interface LayerNodeLike {
   getAttribute?: (name: string) => string | null;
   closest?: (selector: string) => LayerNodeLike | null;
   parentElement?: LayerNodeLike | null;
-  contains?: (other: unknown) => boolean;
+  contains?(other: unknown): boolean;
 }
 
 /**
