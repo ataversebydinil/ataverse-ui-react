@@ -1,0 +1,34 @@
+name: Clean FE subset and narrow npm test
+on:
+  push:
+    branches: [feat/downloads-ui-xcompat-tests]
+    paths: [.github/workflows/clean-fe-subset.yml]
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/downloads-ui-xcompat-tests
+          fetch-depth: 0
+      - run: |
+          git diff --name-only 12a26367a596186df50719e0b264974dad01ff77..HEAD | grep -v '^\.github/workflows/clean-fe-subset\.yml$' | while read -r f; do
+            if git cat-file -e "12a26367a596186df50719e0b264974dad01ff77:$f" 2>/dev/null; then
+              git checkout 12a26367a596186df50719e0b264974dad01ff77 -- "$f"
+            else
+              git rm -f --ignore-unmatch "$f"
+            fi
+          done
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.scripts.test = "node --import tsx --test worker-dashboard.test.ts browser/*.test.ts server/*.test.ts shared/neura/indra-contract.test.mjs tools/atax-mcp/*.test.mjs tools/atax-mcp/elements/hydra-gravity-routing.test.mjs";
+            pkg.scripts["test:backend-parity:skipped"] = "echo \"SKIPPED in FE-subset repo: shared/core/shared-core-parity.test.mjs checks dinilmusick/ATAX backend controlPlanePath files (backend=Blood/KloksBLOOD)\"";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "chore(fe-subset): revert temp backend-sync files; narrow npm test to UI suites (skip backend parity)" && git push)
