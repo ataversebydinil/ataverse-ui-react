@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { AtaverseRemoteModeDock } from './components/AtaverseRemoteModeDock';
 import { installAtaxFetchObserver } from './utils/ataxRequestTracker';
 import './index.css';
 
@@ -13,5 +14,6 @@ try {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
+    <AtaverseRemoteModeDock />
   </React.StrictMode>
 );
