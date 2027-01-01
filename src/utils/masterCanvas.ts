@@ -465,31 +465,35 @@ export function createStarterMasterStickyNotes(
     return [note1, note2];
   }
 
-  const rightX = Math.max(460, Math.round(viewportWidth - 310));
+  const sideMargin = viewportWidth >= 1440 ? 32 : 24;
+  const note1Width = 236;
+  const note2Width = 232;
+  const topY = Math.max(84, Math.min(132, Math.round(viewportHeight * 0.12)));
+  const rightX = Math.max(460, Math.round(viewportWidth - note1Width - sideMargin));
   const note1 = createStickyNote(
     MASTER_SCOPE_KEY,
     rightX,
-    Math.max(128, Math.round(viewportHeight * 0.17)),
+    topY,
     MONOCHROME_STICKY_TINTS[0].hex,
     '',
     [],
     'context',
   );
   note1.text = '# Focus\nPin ideas, handoffs, or reminders right on the sky.\nDouble-click anywhere to drop a note.';
-  note1.width = 236;
+  note1.width = note1Width;
   note1.height = 138;
 
   const note2 = createStickyNote(
     MASTER_SCOPE_KEY,
-    Math.max(28, Math.round(viewportWidth * 0.05)),
-    Math.max(134, Math.round(viewportHeight * 0.19)),
+    sideMargin,
+    topY,
     MONOCHROME_STICKY_TINTS[1].hex,
     '',
     [note1],
     'context',
   );
   note2.text = '# Quick Rules\n1. Keep top priorities visible\n2. Review unread Agora pings';
-  note2.width = 232;
+  note2.width = note2Width;
   note2.height = 136;
 
   return [note1, note2];
