@@ -94,7 +94,6 @@ jobs:
                     fs.mkdirSync(path.dirname(destCand), { recursive: true });
                     fs.copyFileSync(candidate, destCand);
                     copiedExtra++;
-                    console.log('Copied transitive dependency:', relCand);
                   }
                   if (!visited.has(relCand) && /\.(ts|tsx|js|mjs|cjs)$/.test(relCand)) {
                     visited.add(relCand);
@@ -110,12 +109,177 @@ jobs:
 
           rm -rf _atax_upstream
 
-      - name: Install dependencies and verify Vite React build
-        run: |
-          npm ci
-          npm run build
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Commit and push synced React UI to main
+      - name: Rebrand all UI text from ATAX to ATAVERSE (AST-safe)
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const ts = require('typescript');
+
+          function rebrandText(text, isJsxText) {
+            if (!text) return text;
+            if (!isJsxText) {
+              const trimmed = text.trim();
+              if (
+                trimmed.startsWith('/api/') ||
+                trimmed.startsWith('/v1/') ||
+                trimmed.startsWith('atax_') ||
+                trimmed.startsWith('atax-') ||
+                trimmed.startsWith('x-atax') ||
+                trimmed.includes('github.com/dinilmusick/ATAX') ||
+                trimmed.includes('tools/atax-mcp') ||
+                trimmed.includes('atax://')
+              ) {
+                return text;
+              }
+            }
+            let out = text;
+            out = out.replace(/atax\.todadjp\.workers\.dev/gi, 'ataverse.todadjp.workers.dev');
+            out = out.replace(/(?<![A-Za-z0-9_/-])ATAX(?![A-Za-z0-9_-])/g, 'ATAVERSE');
+            out = out.replace(/(?<![A-Za-z0-9_/-])Atax(?![A-Za-z0-9_-])/g, 'Ataverse');
+            out = out.replace(/(?<![A-Za-z0-9_./:-])atax(?![A-Za-z0-9_./:-])/g, 'ataverse');
+            return out;
+          }
+
+          let totalFilesChanged = 0;
+          let totalEdits = 0;
+
+          // 1. Rebrand index.html, metadata.json, and public text files
+          const staticFiles = ['index.html', 'metadata.json'];
+          if (fs.existsSync('public')) {
+            for (const entry of fs.readdirSync('public', { withFileTypes: true })) {
+              if (entry.isFile() && /\.(json|html|svg|webmanifest|txt)$/i.test(entry.name)) {
+                staticFiles.push(path.join('public', entry.name));
+              }
+            }
+          }
+          for (const file of staticFiles) {
+            if (!fs.existsSync(file)) continue;
+            const orig = fs.readFileSync(file, 'utf8');
+            const next = rebrandText(orig, true);
+            if (next !== orig) {
+              fs.writeFileSync(file, next, 'utf8');
+              totalFilesChanged++;
+              totalEdits++;
+              console.log('Rebranded static file:', file);
+            }
+          }
+
+          // 2. AST-safe rebrand of all .ts and .tsx files in src/
+          function shouldSkipLiteral(node) {
+            const parent = node.parent;
+            if (!parent) return false;
+            if (ts.isImportDeclaration(parent) && parent.moduleSpecifier === node) return true;
+            if (ts.isExportDeclaration(parent) && parent.moduleSpecifier === node) return true;
+            if (ts.isExternalModuleReference(parent) && parent.expression === node) return true;
+            if (ts.isImportEqualsDeclaration(parent)) return true;
+            if (ts.isCallExpression(parent)) {
+              const exprText = parent.expression.getText();
+              if (exprText === 'require' || parent.expression.kind === ts.SyntaxKind.ImportKeyword) return true;
+              if (exprText === 'localStorage.getItem' || exprText === 'localStorage.setItem' || exprText === 'localStorage.removeItem' || exprText === 'sessionStorage.getItem' || exprText === 'sessionStorage.setItem') {
+                if (parent.arguments[0] === node) return true;
+              }
+            }
+            if (ts.isLiteralTypeNode(parent)) return true;
+            if (ts.isCaseClause(parent) && parent.expression === node) return true;
+            if (ts.isPropertyAssignment(parent) && parent.name === node) return true;
+            if (ts.isPropertySignature(parent) && parent.name === node) return true;
+            if (ts.isElementAccessExpression(parent) && parent.argumentExpression === node) return true;
+            if (ts.isBinaryExpression(parent)) {
+              const op = parent.operatorToken.kind;
+              if (
+                op === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+                op === ts.SyntaxKind.ExclamationEqualsEqualsToken ||
+                op === ts.SyntaxKind.EqualsEqualsToken ||
+                op === ts.SyntaxKind.ExclamationEqualsToken
+              ) {
+                return true;
+              }
+            }
+            // Skip inside type nodes
+            let cur = parent;
+            while (cur) {
+              if (
+                ts.isTypeAliasDeclaration(cur) ||
+                ts.isInterfaceDeclaration(cur) ||
+                ts.isTypeLiteralNode(cur) ||
+                ts.isUnionTypeNode(cur)
+              ) {
+                return true;
+              }
+              cur = cur.parent;
+            }
+            return false;
+          }
+
+          function walkSrc(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walkSrc(full);
+              } else if (/\.(ts|tsx)$/.test(entry.name)) {
+                const orig = fs.readFileSync(full, 'utf8');
+                if (!/atax/i.test(orig)) continue;
+                const scriptKind = entry.name.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+                const sf = ts.createSourceFile(full, orig, ts.ScriptTarget.Latest, true, scriptKind);
+                const edits = [];
+
+                function visit(node) {
+                  if (node.kind === ts.SyntaxKind.JsxText) {
+                    const start = node.getStart(sf);
+                    const end = node.getEnd();
+                    const raw = orig.slice(start, end);
+                    const replaced = rebrandText(raw, true);
+                    if (replaced !== raw) {
+                      edits.push({ start, end, text: replaced });
+                    }
+                  } else if (
+                    node.kind === ts.SyntaxKind.StringLiteral ||
+                    node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral ||
+                    node.kind === ts.SyntaxKind.TemplateHead ||
+                    node.kind === ts.SyntaxKind.TemplateMiddle ||
+                    node.kind === ts.SyntaxKind.TemplateTail
+                  ) {
+                    if (!shouldSkipLiteral(node)) {
+                      const start = node.getStart(sf);
+                      const end = node.getEnd();
+                      const raw = orig.slice(start, end);
+                      const replaced = rebrandText(raw, false);
+                      if (replaced !== raw) {
+                        edits.push({ start, end, text: replaced });
+                      }
+                    }
+                  }
+                  ts.forEachChild(node, visit);
+                }
+
+                visit(sf);
+                if (edits.length > 0) {
+                  edits.sort((a, b) => b.start - a.start);
+                  let updated = orig;
+                  for (const e of edits) {
+                    updated = updated.slice(0, e.start) + e.text + updated.slice(e.end);
+                  }
+                  fs.writeFileSync(full, updated, 'utf8');
+                  totalFilesChanged++;
+                  totalEdits += edits.length;
+                }
+              }
+            }
+          }
+
+          walkSrc('src');
+          console.log(`Rebranding complete: ${totalEdits} UI edits across ${totalFilesChanged} files.`);
+          EOF
+
+      - name: Verify Vite React build
+        run: npm run build
+
+      - name: Commit and push rebranded ATAVERSE React UI to main
         run: |
           git config user.name "ATAVERSE Sync Bot"
           git config user.email "bot@ataverse.local"
@@ -124,5 +288,5 @@ jobs:
             echo "No UI changes to commit."
             exit 0
           fi
-          git commit -m "feat: sync exact TypeScript React UI (Watch Face + Constellations) from dinilmusick/ATAX"
+          git commit -m "feat(ui): rebrand all ATAX UI mentions to ATAVERSE"
           git push origin main
