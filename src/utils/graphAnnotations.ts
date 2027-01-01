@@ -1307,7 +1307,7 @@ export function createScriptNode(
     code:
       code !== undefined
         ? code
-        : "// Runs inside ATAX's sandboxed JS engine\nconst steps = ['parse', 'verify'];\nconsole.log('ready:', steps.join(' -> '));\nsteps.length;",
+        : "// Runs inside ATAVERSE's sandboxed JS engine\nconst steps = ['parse', 'verify'];\nconsole.log('ready:', steps.join(' -> '));\nsteps.length;",
     x: Math.round(x),
     y: Math.round(y),
     width: 320,

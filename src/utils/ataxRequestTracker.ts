@@ -67,7 +67,7 @@ export interface RequestGraphSnapshot {
 
 export const REQUEST_GRAPH_NODES: readonly RequestGraphNodeSpec[] = Object.freeze([
   { id: 'client', label: 'Client Surface', shortLabel: 'UI', x: 30, y: 112 },
-  { id: 'gateway', label: 'ATAX Gateway', shortLabel: 'GW', x: 102, y: 112 },
+  { id: 'gateway', label: 'ATAVERSE Gateway', shortLabel: 'GW', x: 102, y: 112 },
   { id: 'auth', label: 'Auth Gate', shortLabel: 'AUTH', x: 174, y: 42, tabTarget: 'settings' },
   { id: 'router', label: 'Service Router', shortLabel: 'RTR', x: 174, y: 120 },
   { id: 'neura', label: 'Neura Brains', shortLabel: 'NEU', x: 266, y: 28, tabTarget: 'brains' },

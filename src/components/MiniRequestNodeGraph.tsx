@@ -176,7 +176,7 @@ export function MiniRequestNodeGraph({
             viewBox="0 0 384 224"
             className="w-full h-[190px] overflow-visible"
             role="img"
-            aria-label="Monochromatic node graph of live ATAX request routing"
+            aria-label="Monochromatic node graph of live ATAVERSE request routing"
           >
             {/* Edges */}
             {snapshot.edges.map((edge) => {

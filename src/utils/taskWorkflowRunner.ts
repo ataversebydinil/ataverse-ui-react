@@ -177,7 +177,7 @@ export function compileTaskWorkflowToJS(input: TaskWorkflowGraphInput): string {
   const sortedSteps = [...input.steps].sort((a, b) => a.order - b.order);
   const lines: string[] = [
     `/**`,
-    ` * ATAX Code-Mode Task Workflow`,
+    ` * ATAVERSE Code-Mode Task Workflow`,
     ` * Task: ${input.task.readableKey} — ${input.task.title}`,
     ` * Compiled from visual node graph (Cloudflare-compatible AST runner)`,
     ` */`,

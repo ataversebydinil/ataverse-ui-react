@@ -65,7 +65,7 @@ function RemoteWorkerMessagesModal({
         setError(null);
       }
     } catch {
-      setError('Unable to reach ATAX message board.');
+      setError('Unable to reach ATAVERSE message board.');
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ function RemoteWorkerMessagesModal({
         body: JSON.stringify({
           workerId,
           body: text,
-          senderLabel: 'ATAX Dashboard',
+          senderLabel: 'ATAVERSE Dashboard',
         }),
       });
       const payload = await res.json().catch(() => ({}));
@@ -203,7 +203,7 @@ function RemoteWorkerMessagesModal({
             const isFromDevice = msg.senderType === 'device_user';
             const label = isFromDevice
               ? (msg.senderLabel || title)
-              : (msg.senderLabel || (msg.senderType === 'owner' ? 'ATAX Dashboard' : 'ATAX MCP Agent'));
+              : (msg.senderLabel || (msg.senderType === 'owner' ? 'ATAVERSE Dashboard' : 'ATAVERSE MCP Agent'));
             const ts = msg.createdAt ? msg.createdAt.replace('T', ' ').slice(0, 16) : '';
             return (
               <div
@@ -394,21 +394,21 @@ export function ComputeEnvironmentsPanel({ refreshTick = 0, onLoadingChange }: C
         const payload = await remoteResult.value.json();
         if (!remoteResult.value.ok) {
           setRemoteMachines([]);
-          setRemoteError(payload?.error || `ATAX Remote query failed (HTTP ${remoteResult.value.status})`);
+          setRemoteError(payload?.error || `ATAVERSE Remote query failed (HTTP ${remoteResult.value.status})`);
         } else if (Array.isArray(payload?.workers)) {
           setRemoteMachines(deduplicateRemoteMachines(payload.workers));
           setRemoteError(null);
         } else {
           setRemoteMachines([]);
-          setRemoteError(payload?.error || 'ATAX Remote registry unavailable.');
+          setRemoteError(payload?.error || 'ATAVERSE Remote registry unavailable.');
         }
       } catch {
         setRemoteMachines([]);
-        setRemoteError('ATAX Remote registry returned an invalid response.');
+        setRemoteError('ATAVERSE Remote registry returned an invalid response.');
       }
     } else {
       setRemoteMachines([]);
-      setRemoteError('ATAX Remote registry unavailable.');
+      setRemoteError('ATAVERSE Remote registry unavailable.');
     }
     if (snapshotResult.status === 'fulfilled') {
       try {
@@ -537,9 +537,9 @@ export function ComputeEnvironmentsPanel({ refreshTick = 0, onLoadingChange }: C
     <section data-theme-surface="section" data-testid="compute-environments-panel" className="border border-[var(--atax-theme-node-border)] bg-[var(--atax-theme-canvas-panel)] rounded-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--atax-theme-node-border)]">
         <div>
-          <h3 className="atax-text-h3 text-[var(--atax-theme-node-text)]">Connected Compute & ATAX Remote</h3>
+          <h3 className="atax-text-h3 text-[var(--atax-theme-node-text)]">Connected Compute & ATAVERSE Remote</h3>
           <p className="atax-text-small font-mono text-[var(--atax-theme-text-muted)] mt-0.5">
-            {onlineRemoteMachines.length} ATAX Remote{onlineRemoteMachines.length === 1 ? '' : 's'} online ·{' '}
+            {onlineRemoteMachines.length} ATAVERSE Remote{onlineRemoteMachines.length === 1 ? '' : 's'} online ·{' '}
             {enabledAccounts.length} connected cloud/CI account{enabledAccounts.length === 1 ? '' : 's'}
           </p>
         </div>
@@ -569,7 +569,7 @@ export function ComputeEnvironmentsPanel({ refreshTick = 0, onLoadingChange }: C
 
         {!loading && remoteMachines.length === 0 && accounts.length === 0 && supportedUnconnected.length === 0 && (
           <div className="p-6 text-center text-xs text-[var(--atax-theme-text-muted)]">
-            No compute environments registered. Enroll a ATAX Remote or connect a provider account in Settings.
+            No compute environments registered. Enroll a ATAVERSE Remote or connect a provider account in Settings.
           </div>
         )}
       </div>

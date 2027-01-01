@@ -70,7 +70,7 @@ export function ActiveAtaxDeploymentsView({
       try {
         parsed = text ? JSON.parse(text) : null;
       } catch {
-        throw new Error(`ATAX Deployments API returned non-JSON response (HTTP ${res.status})`);
+        throw new Error(`ATAVERSE Deployments API returned non-JSON response (HTTP ${res.status})`);
       }
       if (!res.ok) {
         const msg =
@@ -82,7 +82,7 @@ export function ActiveAtaxDeploymentsView({
       setData(parsed as ActiveAtaxDeploymentsSubstrateResponse);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load active ATAX deployments.');
+      setError(err instanceof Error ? err.message : 'Unable to load active ATAVERSE deployments.');
     } finally {
       onLoadingChange?.(false);
     }
@@ -288,7 +288,7 @@ export function ActiveAtaxDeploymentsView({
             ))}
           </div>
         }
-        emptyText="No ATAX deployments match this filter."
+        emptyText="No ATAVERSE deployments match this filter."
       />
     </div>
   );

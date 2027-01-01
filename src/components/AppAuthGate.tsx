@@ -153,7 +153,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
     } catch (err) {
       setBackendReachable(false);
       setAuthenticated(false);
-      setError(err instanceof Error ? err.message : 'Unable to reach ATAX authentication service.');
+      setError(err instanceof Error ? err.message : 'Unable to reach ATAVERSE authentication service.');
     } finally {
       setChecking(false);
     }
@@ -237,10 +237,10 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
           <div className="flex flex-col items-center text-center space-y-2">
             <HayateCrestLarge />
             <h1 className="font-display text-xl font-bold tracking-[0.16em] uppercase text-[var(--atax-theme-node-text)]">
-              ATAX
+              ATAVERSE
             </h1>
             <p className="text-xs text-[var(--atax-theme-text-muted)] max-w-xs">
-              Sign in with your authorized Google account to access the ATAX control plane. Your session stays signed in on this browser.
+              Sign in with your authorized Google account to access the ATAVERSE control plane. Your session stays signed in on this browser.
             </p>
           </div>
 
@@ -319,7 +319,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
               <div className="flex items-center gap-1.5">
                 <Download className="w-3.5 h-3.5 text-[var(--atax-theme-accent)]" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--atax-theme-node-text)]">
-                  Download ATAX Remote
+                  Download ATAVERSE Remote
                 </span>
               </div>
               <button
@@ -332,7 +332,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
               </button>
             </div>
             <p className="text-[11px] text-[var(--atax-theme-text-muted)]">
-              Get ATAX Remote on your device without signing in.
+              Get ATAVERSE Remote on your device without signing in.
             </p>
             <div className="grid grid-cols-2 gap-2">
               {sortedDownloads.map((item) => {

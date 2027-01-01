@@ -576,7 +576,7 @@ export function FernaView({ refreshTick = 0, onLoadingChange, overlayTopOffsetPx
           {
             id: 'ferna-accounts',
             label: 'Dev & Compute Accounts',
-            subtitle: 'Vault CI/Container accounts & paired ATAX Remote workers',
+            subtitle: 'Vault CI/Container accounts & paired ATAVERSE Remote workers',
             motif: 'orbit',
             tone: 'secondary',
             items: (overview?.accounts || []).map((acc) => ({
@@ -585,7 +585,7 @@ export function FernaView({ refreshTick = 0, onLoadingChange, overlayTopOffsetPx
               shortLabel: shortConstellationLabel(acc.alias, 14),
               subtitle: `${acc.providerLabel} · ${CATEGORY_LABELS[acc.category]}`,
               description: acc.supportsDualUse ? 'Dual-use dev & compute account.' : `${acc.providerLabel} ${CATEGORY_LABELS[acc.category]} compute target.`,
-              meta: acc.source === 'remote_worker' ? 'ATAX Remote' : 'Vault account',
+              meta: acc.source === 'remote_worker' ? 'ATAVERSE Remote' : 'Vault account',
               icon: acc.category === 'worker' ? <Server className="w-5 h-5" aria-hidden="true" /> : acc.category === 'container' ? <Box className="w-5 h-5" aria-hidden="true" /> : <Wrench className="w-5 h-5" aria-hidden="true" />,
               ariaLabel: `Ferna compute account ${acc.alias}`,
               overlayContent: selectedFurnace ? (

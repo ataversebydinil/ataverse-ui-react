@@ -83,7 +83,7 @@ function emptySnapshot(): WorkflowGraphSnapshot {
   };
 }
 
-test('ATAX 3.0 frontend taxonomy organizes navigation around Techne, Neura, Hydra, Terra, Ferna, and Agora', () => {
+test('ATAVERSE 3.0 frontend taxonomy organizes navigation around Techne, Neura, Hydra, Terra, Ferna, and Agora', () => {
   const ids = ATAX_FRONTEND_MODULES.map((m) => m.id);
   assert.deepEqual(ids, ['techne', 'neura', 'hydra', 'terra', 'ferna', 'agora']);
 

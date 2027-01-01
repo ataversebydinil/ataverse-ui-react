@@ -76,7 +76,7 @@ test('propagateActivityStates rolls up Task -> Goal -> Vision without granting c
       title: 'Vision 1',
       description: '',
       targetType: 'system',
-      targetLabel: 'atax',
+      targetLabel: 'ataverse',
       status: 'planning',
       goalsCount: 1,
       position: { x: 0, y: 0 },

@@ -19,7 +19,7 @@ test('deterministic leaf variant and angle remain stable per id', () => {
 
 test('shortConstellationLabel removes parenthetical repo suffix and truncates cleanly', () => {
   assert.equal(shortConstellationLabel('Hela (dextro1n1laevo/Hela)'), 'Hela');
-  assert.equal(shortConstellationLabel('ATAX v2 Integration'), 'ATAX v2');
+  assert.equal(shortConstellationLabel('ATAVERSE v2 Integration'), 'ATAVERSE v2');
   assert.equal(shortConstellationLabel('Hydra / Hydrive', 14), 'Hydra Hydrive');
   assert.equal(shortConstellationLabel('Primary Brain'), 'Primary Brain');
 });

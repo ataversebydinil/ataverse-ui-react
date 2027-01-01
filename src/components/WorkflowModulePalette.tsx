@@ -77,7 +77,7 @@ export function WorkflowModulePalette({
             Add Module Graph Node
           </div>
           <div className="text-[10px] text-[var(--atax-theme-text-muted)]">
-            Discovered registered operations by ATAX 3.0 module
+            Discovered registered operations by ATAVERSE 3.0 module
           </div>
         </div>
         <button

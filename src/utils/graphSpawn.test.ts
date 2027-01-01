@@ -179,7 +179,7 @@ test('getCompatibleSpawnOptions exposes break options on Getter/Setter handles a
     'v1',
     'Vision Input',
     'json',
-    '{"repo":"atax"}',
+    '{"repo":"ataverse"}',
     0,
     0,
     { operation: 'definition', variableKey: 'port:vision:v1:input', portBinding: 'input' }

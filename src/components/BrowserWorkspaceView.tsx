@@ -466,7 +466,7 @@ export function BrowserWorkspaceView({
               Session Expired
             </h2>
             <p className="text-xs text-[var(--atax-theme-text-muted)] mt-1">
-              Your ATAX login session has expired. Reload the page to sign back in and resume browser sessions.
+              Your ATAVERSE login session has expired. Reload the page to sign back in and resume browser sessions.
             </p>
             <Button variant="secondary" className="mt-3" onClick={() => window.location.reload()}>
               Reload to Sign In
@@ -496,7 +496,7 @@ export function BrowserWorkspaceView({
           </h1>
           {!embedded && (
             <p className="text-xs text-[var(--atax-theme-text-muted)]">
-              ATAX Remote workers (macOS, Linux, Android) with Cloudflare Browser Run fallback, fenced failover, and human handoff.
+              ATAVERSE Remote workers (macOS, Linux, Android) with Cloudflare Browser Run fallback, fenced failover, and human handoff.
             </p>
           )}
         </div>
@@ -551,10 +551,10 @@ export function BrowserWorkspaceView({
                 value={preferredPlatform}
                 onChange={(e) => setPreferredPlatform(e.target.value)}
               >
-                <option value="auto">Auto (ATAX Remote -&gt; Cloudflare)</option>
-                <option value="macos">ATAX Remote · macOS</option>
-                <option value="linux">ATAX Remote · Linux</option>
-                <option value="android">ATAX Remote · Android</option>
+                <option value="auto">Auto (ATAVERSE Remote -&gt; Cloudflare)</option>
+                <option value="macos">ATAVERSE Remote · macOS</option>
+                <option value="linux">ATAVERSE Remote · Linux</option>
+                <option value="android">ATAVERSE Remote · Android</option>
                 <option value="cloudflare">Cloudflare Browser Run</option>
               </SelectInput>
             </div>
@@ -619,7 +619,7 @@ export function BrowserWorkspaceView({
                       <span className="truncate">
                         {s.provider === 'cloudflare_browser_run'
                           ? 'Cloudflare Browser Run'
-                          : `ATAX Remote (${s.workerId || 'unassigned'})`}
+                          : `ATAVERSE Remote (${s.workerId || 'unassigned'})`}
                       </span>
                     </div>
                     {s.checkpoint?.url && (
@@ -782,7 +782,7 @@ export function BrowserWorkspaceView({
                         <div className="w-full border border-[var(--atax-theme-node-border)] rounded-xs overflow-hidden bg-black">
                           <iframe
                             src={liveStream.embedUrl}
-                            title={`ATAX Live Browser View (${selectedSession.sessionId})`}
+                            title={`ATAVERSE Live Browser View (${selectedSession.sessionId})`}
                             className="w-full h-[560px] border-0 bg-black"
                             allow="clipboard-read; clipboard-write; fullscreen"
                           />

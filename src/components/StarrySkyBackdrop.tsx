@@ -57,7 +57,7 @@ export function StarrySkyBackdrop({
           {
             id: seedId,
             label: 'Master Sky',
-            items: [{ id: 'north-star', label: 'ATAX' }],
+            items: [{ id: 'north-star', label: 'ATAVERSE' }],
           },
         ],
         { width: safeWidth, height: safeHeight, fullScreen: true },

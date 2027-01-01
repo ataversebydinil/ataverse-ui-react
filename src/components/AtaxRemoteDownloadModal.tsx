@@ -70,7 +70,7 @@ export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
   mobileReleasesUrl: DEFAULT_MOBILE_RELEASES_URL,
   latestVersion: 'linux-v1.2.3',
   publishedAt: '2026-12-26T08:07:54Z',
-  serverUrl: typeof window !== 'undefined' ? window.location.origin : 'https://atax.todadjp.workers.dev',
+  serverUrl: typeof window !== 'undefined' ? window.location.origin : 'https://ataverse.todadjp.workers.dev',
   downloads: [
     {
       id: 'macos',
@@ -90,8 +90,8 @@ export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
       available: true,
       cliCommand: DEFAULT_CLI_CMD,
       steps: [
-        'Download ATAX-Remote-macOS-universal.zip and extract ATAX Remote.app into /Applications.',
-        'Launch ATAX Remote from /Applications to pair your Mac from the menu bar.',
+        'Download ATAX-Remote-macOS-universal.zip and extract ATAVERSE Remote.app into /Applications.',
+        'Launch ATAVERSE Remote from /Applications to pair your Mac from the menu bar.',
       ],
     },
     {
@@ -115,7 +115,7 @@ export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
       steps: [
         `Download the signed APK directly (or from ${DEFAULT_MOBILE_REPO} Releases).`,
         'Open the APK on your Android device to install (enable Install unknown apps if prompted).',
-        'Launch ATAX Remote and pair with your ATAX server.',
+        'Launch ATAVERSE Remote and pair with your ATAVERSE server.',
       ],
     },
     {
@@ -136,7 +136,7 @@ export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
       available: true,
       steps: [
         `Download the .ipa from ${DEFAULT_MOBILE_REPO} Releases and sideload/sign for your device.`,
-        'Launch ATAX Remote and pair with your ATAX server.',
+        'Launch ATAVERSE Remote and pair with your ATAVERSE server.',
       ],
     },
     {
@@ -258,7 +258,7 @@ export function AtaxRemoteDownloadModal({ open, onClose }: AtaxRemoteDownloadMod
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Download ATAX Remote"
+      aria-label="Download ATAVERSE Remote"
       data-testid="atax-remote-download-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       onClick={(e) => {
@@ -270,7 +270,7 @@ export function AtaxRemoteDownloadModal({ open, onClose }: AtaxRemoteDownloadMod
           <div>
             <div className="flex items-center gap-2">
               <Download className="w-4 h-4 text-[var(--atax-theme-accent)]" />
-              <h3 className="atax-text-h3 text-[var(--atax-theme-node-text)]">Download ATAX Remote</h3>
+              <h3 className="atax-text-h3 text-[var(--atax-theme-node-text)]">Download ATAVERSE Remote</h3>
               {catalog.latestVersion && catalog.latestVersion !== 'latest' && (
                 <span className="px-1.5 py-0.5 text-[10px] font-mono rounded-xs bg-[var(--atax-theme-canvas)] border border-[var(--atax-theme-node-border)] text-[var(--atax-theme-text-muted)]">
                   {catalog.latestVersion}
@@ -279,7 +279,7 @@ export function AtaxRemoteDownloadModal({ open, onClose }: AtaxRemoteDownloadMod
               {loading && <Loader2 className="w-3.5 h-3.5 text-[var(--atax-theme-accent)] animate-spin" />}
             </div>
             <p className="atax-text-small text-[var(--atax-theme-text-muted)] mt-1">
-              Choose the ATAX Remote client for your device. Desktop/CLI builds are published to{' '}
+              Choose the ATAVERSE Remote client for your device. Desktop/CLI builds are published to{' '}
               <a
                 href={catalog.releasesUrl}
                 target="_blank"

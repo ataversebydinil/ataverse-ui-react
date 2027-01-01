@@ -780,11 +780,11 @@ export function RemoteMessagingView({
         );
       } else {
         setWorkers([]);
-        setWorkersError(payload?.error || 'ATAX Remote registry unavailable.');
+        setWorkersError(payload?.error || 'ATAVERSE Remote registry unavailable.');
       }
     } catch {
       setWorkers([]);
-      setWorkersError('ATAX Remote registry unavailable.');
+      setWorkersError('ATAVERSE Remote registry unavailable.');
     } finally {
       setWorkersLoading(false);
       onLoadingChange?.(false);
@@ -1114,7 +1114,7 @@ export function RemoteMessagingView({
           pollId,
           optionId,
           voterId: 'owner:dashboard',
-          voterLabel: 'ATAX Dashboard',
+          voterLabel: 'ATAVERSE Dashboard',
         }),
       });
       const payload = await res.json().catch(() => ({}));
@@ -1157,7 +1157,7 @@ export function RemoteMessagingView({
           questionnaireId,
           answers,
           respondentId: 'owner:dashboard',
-          respondentLabel: 'ATAX Dashboard',
+          respondentLabel: 'ATAVERSE Dashboard',
         }),
       });
       const payload = await res.json().catch(() => ({}));
@@ -1198,7 +1198,7 @@ export function RemoteMessagingView({
           workerId: targetId,
           ...(isGroupChannel(targetId) ? { groupId: targetId } : {}),
           body: draft.trim() || `**Poll:** ${question}`,
-          senderLabel: 'ATAX Dashboard',
+          senderLabel: 'ATAVERSE Dashboard',
           contentFormat: 'markdown',
           polls: [{ question, allowMultiple: pollAllowMultiple, options: cleanOptions }],
         }),
@@ -1266,7 +1266,7 @@ export function RemoteMessagingView({
           workerId: targetId,
           ...(isGroupChannel(targetId) ? { groupId: targetId } : {}),
           body: draft.trim() || `**Planning Questionnaire:** ${title}`,
-          senderLabel: 'ATAX Dashboard',
+          senderLabel: 'ATAVERSE Dashboard',
           contentFormat: 'markdown',
           questionnaires: [
             {
@@ -1389,7 +1389,7 @@ export function RemoteMessagingView({
           workerId: targetId,
           ...(isGroupChannel(targetId) ? { groupId: targetId } : {}),
           body: text,
-          senderLabel: 'ATAX Dashboard',
+          senderLabel: 'ATAVERSE Dashboard',
           contentFormat: looksLikeHtmlFragment(text) ? 'html' : 'markdown',
           ...(selectedModel
             ? {
@@ -1684,7 +1684,7 @@ export function RemoteMessagingView({
         id,
         title: displayName,
         shortLabel: displayName,
-        subtitle: worker.platform || 'ATAX Remote',
+        subtitle: worker.platform || 'ATAVERSE Remote',
         description: preview,
         meta:
           linkedPlans.length > 0
@@ -2066,7 +2066,7 @@ export function RemoteMessagingView({
                 />
                 <div className="space-y-1.5">
                   <div className="text-[10px] font-mono uppercase text-white/50">
-                    ATAX Remote Members
+                    ATAVERSE Remote Members
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {workers.map((w) => {
@@ -2292,7 +2292,7 @@ export function RemoteMessagingView({
                     const senderTitle = isOwner
                       ? msg.senderLabel || 'You'
                       : isMcpAgent
-                        ? msg.senderLabel || 'ATAX AI'
+                        ? msg.senderLabel || 'ATAVERSE AI'
                         : msg.senderLabel || selectedWorker?.hostname || 'Remote Worker';
 
                     const contentFormat = msg.contentFormat || msg.metadata?.contentFormat || 'markdown';
@@ -2801,11 +2801,11 @@ export function RemoteMessagingView({
               </div>
               <div>
                 <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">
-                  Add ATAX Remote Members ({newGroupMembers.length} selected)
+                  Add ATAVERSE Remote Members ({newGroupMembers.length} selected)
                 </label>
                 {workers.length === 0 ? (
                   <p className="text-xs text-slate-500">
-                    No paired ATAX Remotes yet — you can still create this channel for MCP agents &amp; LLMs and add remotes later.
+                    No paired ATAVERSE Remotes yet — you can still create this channel for MCP agents &amp; LLMs and add remotes later.
                   </p>
                 ) : (
                   <div className="max-h-40 overflow-y-auto space-y-1.5">

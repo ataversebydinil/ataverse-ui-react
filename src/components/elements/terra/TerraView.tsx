@@ -697,7 +697,7 @@ export function TerraView({ refreshTick = 0, onLoadingChange, overlayTopOffsetPx
               shortLabel: shortConstellationLabel(acc.alias, 14),
               subtitle: `${acc.providerLabel} · ${CATEGORY_LABELS[acc.category]}`,
               description: acc.supportsDualUse ? 'Dual-use deployment & compute account.' : `${acc.providerLabel} ${CATEGORY_LABELS[acc.category]} account.`,
-              meta: acc.source === 'remote_worker' ? 'ATAX Remote' : 'Vault account',
+              meta: acc.source === 'remote_worker' ? 'ATAVERSE Remote' : 'Vault account',
               icon: <Globe className="w-5 h-5" aria-hidden="true" />,
               ariaLabel: `Terra deployment account ${acc.alias}`,
               overlayContent: selectedBurrow ? (

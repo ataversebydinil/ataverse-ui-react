@@ -242,7 +242,7 @@ export const TaskChecklistNode = React.memo(function TaskChecklistNode({
           {!isHuman && (
             <span
               data-testid="checklist-agent-driven-badge"
-              title="Agent task workflows are executed automatically by MCP clients or periodic ATAX agents"
+              title="Agent task workflows are executed automatically by MCP clients or periodic ATAVERSE agents"
               style={{
                 borderColor: palette.dividerColor,
                 backgroundColor: palette.trackBg,

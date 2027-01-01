@@ -226,13 +226,13 @@ function AppContent({ onLogout }: { onLogout: () => Promise<void> }) {
             <span
               className="font-sans text-sm sm:text-base font-semibold tracking-[0.18em] uppercase text-[var(--atax-theme-node-text)] whitespace-nowrap hidden sm:inline"
             >
-              ATAX
+              ATAVERSE
             </span>
           </button>
 
           {navToolbarVisible && (
             <nav
-              aria-label="ATAX 3.0 Modules"
+              aria-label="ATAVERSE 3.0 Modules"
               data-testid="atax-module-nav"
               className="pointer-events-auto flex items-center gap-1 sm:gap-2.5 overflow-x-auto bg-transparent"
             >
@@ -458,7 +458,7 @@ function AppContent({ onLogout }: { onLogout: () => Promise<void> }) {
           <div className="flex-1 min-h-0 flex flex-col gap-3">
             {deepLink.localUiUrl ? (
               <iframe
-                title="Local ATAX Remote Controls"
+                title="Local ATAVERSE Remote Controls"
                 src={deepLink.localUiUrl}
                 className="w-full flex-1 min-h-[680px] rounded-sm border border-[var(--atax-theme-node-border)] bg-[var(--atax-theme-canvas-panel)]"
               />
@@ -498,7 +498,7 @@ class AppErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[ATAX ErrorBoundary]', error, info.componentStack);
+    console.error('[ATAVERSE ErrorBoundary]', error, info.componentStack);
   }
 
   render() {
@@ -507,7 +507,7 @@ class AppErrorBoundary extends React.Component<
         <div className="min-h-screen bg-[#030712] text-[var(--atax-theme-text)] flex flex-col items-center justify-center p-6">
           <div className="max-w-xl w-full border border-[var(--atax-theme-node-border)] bg-[var(--atax-theme-canvas-panel)] p-6 rounded-sm shadow-lg">
             <h1 className="font-display text-lg font-bold tracking-wide uppercase mb-2 text-[var(--atax-theme-accent)]">
-              ATAX Interface Recovery
+              ATAVERSE Interface Recovery
             </h1>
             <p className="font-mono text-xs text-[var(--atax-theme-text)] mb-3 break-words">
               {this.state.message}

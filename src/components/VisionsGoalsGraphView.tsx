@@ -5438,7 +5438,7 @@ function VisionsGoalsGraphCanvas({
         prev
           ? {
               ...prev,
-              error: 'No ATAX Storage GitHub Account is configured yet. Designate your dedicated GitHub account in Settings first.',
+              error: 'No ATAVERSE Storage GitHub Account is configured yet. Designate your dedicated GitHub account in Settings first.',
             }
           : null
       );
@@ -10676,7 +10676,7 @@ function VisionsGoalsGraphCanvas({
                         }`}
                       >
                         <div className="font-bold text-[11px]">External App Repo</div>
-                        <div className="text-[10px] opacity-80">Link an established app repo (no ATAX capability repo created)</div>
+                        <div className="text-[10px] opacity-80">Link an established app repo (no ATAVERSE capability repo created)</div>
                       </button>
                       <button
                         type="button"
@@ -10692,8 +10692,8 @@ function VisionsGoalsGraphCanvas({
                             : 'bg-[#120C0A] border-[#433129] text-[#B9AA9D] hover:border-[#6B4E42]'
                         }`}
                       >
-                        <div className="font-bold text-[11px]">ATAX Capability Repo</div>
-                        <div className="text-[10px] opacity-80">Store in ATAX GitHub Account &amp; sync to Capability Ledger</div>
+                        <div className="font-bold text-[11px]">ATAVERSE Capability Repo</div>
+                        <div className="text-[10px] opacity-80">Store in ATAVERSE GitHub Account &amp; sync to Capability Ledger</div>
                       </button>
                     </div>
                   </div>
@@ -10729,12 +10729,12 @@ function VisionsGoalsGraphCanvas({
                             Auto-assigned repo: <code>{ataxGitHubAccount.owner}/atax-sys-{slugifySegment(v.title || v.id, 'system')}</code>
                           </div>
                           <div className="text-[10px] opacity-85">
-                            Converted System &amp; Subsystems will automatically sync back into ATAX&apos;s global Capability Ledger with tags.
+                            Converted System &amp; Subsystems will automatically sync back into ATAVERSE&apos;s global Capability Ledger with tags.
                           </div>
                         </>
                       ) : (
                         <div className="text-[#FDE68A]">
-                          No ATAX Storage GitHub Account is designated yet. Add your dedicated GitHub account in Settings → ATAX Storage GitHub Account first.
+                          No ATAVERSE Storage GitHub Account is designated yet. Add your dedicated GitHub account in Settings → ATAVERSE Storage GitHub Account first.
                         </div>
                       )}
                     </div>

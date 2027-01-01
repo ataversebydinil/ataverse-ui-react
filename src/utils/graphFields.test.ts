@@ -73,7 +73,7 @@ test('buildParentPortVariables returns no ports when inputs and outputs are unde
       'v1',
       'Vision Input',
       'json',
-      '{"repo":"atax","count":3}',
+      '{"repo":"ataverse","count":3}',
       0,
       0,
       { operation: 'get', variableKey: 'port:vision:v1:input', portBinding: 'input' }
@@ -89,7 +89,7 @@ test('buildParentPortVariables returns no ports when inputs and outputs are unde
   assert.equal(visionPorts.length, 2);
   assert.equal(visionPorts[0].portBinding, 'input');
   assert.equal(visionPorts[0].valueType, 'json');
-  assert.equal(visionPorts[0].value, '{"repo":"atax","count":3}');
+  assert.equal(visionPorts[0].value, '{"repo":"ataverse","count":3}');
   assert.equal(visionPorts[0].scopeKey, 'visions:vision:v1');
   assert.equal(visionPorts[1].portBinding, 'output');
   assert.equal(visionPorts[1].valueType, 'artifact');
@@ -116,7 +116,7 @@ test('buildParentPortVariables returns no ports when inputs and outputs are unde
 
 test('inferFieldsFromJsonValue, buildFieldHandleId, extractFieldPreviewValue, and assembleFieldsToJson round-trip cleanly', () => {
   const inferred = inferFieldsFromJsonValue(
-    '{"repo":"atax","retries":3,"verified":true,"meta":{"owner":"ops"}}',
+    '{"repo":"ataverse","retries":3,"verified":true,"meta":{"owner":"ops"}}',
     'json'
   );
   assert.equal(inferred.length, 4);
@@ -149,7 +149,7 @@ test('inferFieldsFromJsonValue, buildFieldHandleId, extractFieldPreviewValue, an
   });
 
   const extracted = extractFieldPreviewValue(
-    '{"repo":"atax","meta":{"owner":"ops"}}',
+    '{"repo":"ataverse","meta":{"owner":"ops"}}',
     'meta.owner'
   );
   assert.equal(extracted, 'ops');

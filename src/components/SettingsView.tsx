@@ -318,7 +318,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
       }
     } catch (err) {
       if (!silent) {
-        setRemoteError(err instanceof Error ? err.message : 'Unable to load ATAX Remote pairing state.');
+        setRemoteError(err instanceof Error ? err.message : 'Unable to load ATAVERSE Remote pairing state.');
       }
     } finally {
       if (!silent) {
@@ -810,13 +810,13 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
         }),
       });
       const data = await jsonResponse<{ account?: typeof ataxStorageAccount; error?: string }>(res);
-      if (!res.ok) throw new Error(data.error || 'Failed to save ATAX Storage GitHub Account.');
+      if (!res.ok) throw new Error(data.error || 'Failed to save ATAVERSE Storage GitHub Account.');
       if (data.account) {
         setAtaxStorageAccount(data.account);
       }
-      setAtaxStorageNotice('ATAX Storage GitHub Account updated.');
+      setAtaxStorageNotice('ATAVERSE Storage GitHub Account updated.');
     } catch (err) {
-      setAtaxStorageNotice(err instanceof Error ? err.message : 'Unable to save ATAX Storage GitHub Account.');
+      setAtaxStorageNotice(err instanceof Error ? err.message : 'Unable to save ATAVERSE Storage GitHub Account.');
     } finally {
       setSavingAtaxStorage(false);
     }
@@ -840,7 +840,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
           skillsOnlyRepo: data.account.skillsOnlyRepo || 'atax-skills-capabilities',
           capabilitiesRepo: data.account.capabilitiesRepo || 'atax-capabilities',
         });
-        setAtaxStorageNotice('ATAX Storage GitHub Account cleared.');
+        setAtaxStorageNotice('ATAVERSE Storage GitHub Account cleared.');
       }
     } finally {
       setSavingAtaxStorage(false);
@@ -952,7 +952,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
           overlayContent: (
             <div data-testid="settings-watchface-weather-section" className="space-y-4">
               <p className="text-xs text-white/70">
-                Configure the city displayed on the main screensaver watch face and live weather forecast, or let ATAX automatically resolve it from your timezone.
+                Configure the city displayed on the main screensaver watch face and live weather forecast, or let ATAVERSE automatically resolve it from your timezone.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="space-y-1.5">
@@ -1077,15 +1077,15 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
         },
         {
           id: 'setting-remote',
-          title: 'ATAX Remote',
-          shortLabel: 'ATAX Remote',
+          title: 'ATAVERSE Remote',
+          shortLabel: 'ATAVERSE Remote',
           subtitle: 'Connected Compute Clients',
           description: `${pendingEnrollments.length} pending · ${pairedTokens.length} paired device(s)`,
           statusLabel: pendingEnrollments.length > 0 ? `${pendingEnrollments.length} pending` : 'ready',
           meta: 'Device pairing & tokens',
           icon: <Laptop className="w-5 h-5" />,
           selected: selectedSettingNodeId === 'setting-remote',
-          ariaLabel: 'ATAX Remote settings',
+          ariaLabel: 'ATAVERSE Remote settings',
           overlaySubtitle: 'Connected Compute Clients',
           overlayWidthClass: 'max-w-2xl',
           onClick: () => setSelectedSettingNodeId('setting-remote'),
@@ -1093,7 +1093,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
             <div data-testid="settings-atax-remote-section" className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-xs text-white/70">
-                  Install ATAX Remote on your Mac, Linux machine, or phone, then approve pending device pairing codes here.
+                  Install ATAVERSE Remote on your Mac, Linux machine, or phone, then approve pending device pairing codes here.
                 </p>
                 <Button type="button" variant="secondary" size="sm" onClick={() => void loadRemotePairingState()} disabled={loadingRemotes} className="shrink-0">
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingRemotes ? 'animate-spin' : ''}`} />
@@ -1235,7 +1235,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
         },
         {
           id: 'setting-storage-github',
-          title: 'ATAX Storage GitHub',
+          title: 'ATAVERSE Storage GitHub',
           shortLabel: 'GitHub Backup',
           subtitle: 'Dedicated backup account',
           description: ataxStorageAccount.configured ? `${ataxStorageAccount.alias} (${ataxStorageAccount.owner})` : 'Not designated yet',
@@ -1243,20 +1243,20 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
           meta: 'Skills & capabilities repos',
           icon: <Download className="w-5 h-5" />,
           selected: selectedSettingNodeId === 'setting-storage-github',
-          ariaLabel: 'ATAX Storage GitHub account settings',
-          overlaySubtitle: 'ATAX Storage GitHub Account',
+          ariaLabel: 'ATAVERSE Storage GitHub account settings',
+          overlaySubtitle: 'ATAVERSE Storage GitHub Account',
           overlayWidthClass: 'max-w-2xl',
           onClick: () => setSelectedSettingNodeId('setting-storage-github'),
           overlayContent: (
             <div data-testid="atax-github-storage-card" className="space-y-3">
               <p className="text-xs text-white/70">
-                Designate a dedicated GitHub account where ATAX backs up skills-only capabilities, full capabilities, workflows, and self-improving System/Subsystem repos.
+                Designate a dedicated GitHub account where ATAVERSE backs up skills-only capabilities, full capabilities, workflows, and self-improving System/Subsystem repos.
               </p>
               <form onSubmit={(e) => void handleSaveAtaxStorageAccount(e)} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
                   <span className="atax-text-label text-white/60">GitHub Account</span>
                   <SelectInput
-                    aria-label="ATAX storage GitHub account"
+                    aria-label="ATAVERSE storage GitHub account"
                     data-testid="atax-storage-account-select"
                     value={ataxStorageDraft.alias}
                     onChange={(e) => setAtaxStorageDraft((prev) => ({ ...prev, alias: e.target.value }))}
@@ -1271,7 +1271,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
                 <label className="flex flex-col gap-1">
                   <span className="atax-text-label text-white/60">GitHub Owner / Org</span>
                   <TextInput
-                    aria-label="ATAX storage GitHub owner"
+                    aria-label="ATAVERSE storage GitHub owner"
                     data-testid="atax-storage-owner-input"
                     placeholder="your-atax-storage-user"
                     value={ataxStorageDraft.owner}
@@ -1282,7 +1282,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
                 <label className="flex flex-col gap-1">
                   <span className="atax-text-label text-white/60">Skills-Only Repo</span>
                   <TextInput
-                    aria-label="ATAX skills-only capabilities repo"
+                    aria-label="ATAVERSE skills-only capabilities repo"
                     value={ataxStorageDraft.skillsOnlyRepo}
                     onChange={(e) => setAtaxStorageDraft((prev) => ({ ...prev, skillsOnlyRepo: e.target.value }))}
                     className="text-xs font-mono"
@@ -1291,7 +1291,7 @@ export function SettingsView({ refreshTick = 0, onLoadingChange, overlayTopOffse
                 <label className="flex flex-col gap-1">
                   <span className="atax-text-label text-white/60">Full Capabilities Repo</span>
                   <TextInput
-                    aria-label="ATAX full capabilities repo"
+                    aria-label="ATAVERSE full capabilities repo"
                     value={ataxStorageDraft.capabilitiesRepo}
                     onChange={(e) => setAtaxStorageDraft((prev) => ({ ...prev, capabilitiesRepo: e.target.value }))}
                     className="text-xs font-mono"

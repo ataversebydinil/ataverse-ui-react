@@ -90,7 +90,7 @@ export const ATAX_FRONTEND_MODULES: readonly AtaxModuleDefinition[] = Object.fre
       {
         tab: 'deployments',
         label: 'Deployments',
-        description: 'Active ATAX control-plane deployments and worker telemetry.',
+        description: 'Active ATAVERSE control-plane deployments and worker telemetry.',
       },
     ],
   },
