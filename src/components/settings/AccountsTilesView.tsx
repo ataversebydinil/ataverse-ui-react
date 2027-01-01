@@ -330,7 +330,10 @@ export function AccountsTilesView({
           'data-account-tile': id,
           'data-account-provider': acct.provider,
         },
-        onClick: () => setSelectedAccountId(id),
+        onClick: () => {
+          setSelectedAccountId(id);
+          if (entry) onInspectAccount(entry, acct);
+        },
         onDoubleClick: () => {
           if (entry) onInspectAccount(entry, acct);
         },
@@ -455,7 +458,7 @@ export function AccountsTilesView({
       <ConstellationTileGrid
         ariaLabel="Accounts Constellation Menu"
         canvasTitle="Connected Accounts"
-        canvasSubtitle="Organized by custom groups (internally indexed by service provider) · Double-click to inspect"
+        canvasSubtitle="Organized by custom groups (internally indexed by service provider) · Click any node to open details"
         canvasTestId="accounts-constellation-canvas"
         selectedItemId={selectedAccountId}
         emptyText="No accounts connected yet. Use the + node to add your first provider credential."
