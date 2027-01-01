@@ -182,9 +182,11 @@ export function AnalogClockFace({
         fontSize,
       };
     }
-    const fontSizeByWidth = (safeW * 0.86) / 2.75;
-    const fontSizeByHeight = safeH * 0.56;
-    const fontSize = Math.round(Math.min(fontSizeByWidth, fontSizeByHeight));
+    const horizontalReserve = safeW >= 1100 ? 540 : safeW >= 900 ? 320 : Math.round(safeW * 0.14);
+    const availableW = Math.max(260, safeW - horizontalReserve);
+    const fontSizeByWidth = availableW / 2.85;
+    const fontSizeByHeight = safeH * 0.42;
+    const fontSize = Math.round(Math.max(72, Math.min(fontSizeByWidth, fontSizeByHeight, 340)));
     return {
       stacked: false,
       fontSize,
