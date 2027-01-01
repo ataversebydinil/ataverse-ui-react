@@ -49,12 +49,23 @@ export const AtaverseRemoteModeDock: React.FC = () => {
       },
     };
   });
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => (typeof window !== 'undefined' ? window.localStorage.getItem('ataverse_remote_email') || '' : ''));
   const [deviceLabel, setDeviceLabel] = useState(runtime.deviceLabel);
   const [approvalId, setApprovalId] = useState<string | null>(null);
   const [approvalStatus, setApprovalStatus] = useState<string>('not_requested');
+  const [cloudMcpUnlocked, setCloudMcpUnlocked] = useState<boolean>(false);
   const [directStatus, setDirectStatus] = useState<string>('ready');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (email.trim()) window.localStorage.setItem('ataverse_remote_email', email.trim());
+    (window as unknown as Record<string, unknown>).__ATAVERSE_REMOTE_SCOPE__ = {
+      role: 'remote_participant',
+      participantEmail: email.trim(),
+      participantWorkerId: deviceLabel.trim() || runtime.deviceLabel,
+    };
+  }, [email, deviceLabel, runtime.deviceLabel]);
 
   useEffect(() => {
     if (active) return;
@@ -112,6 +123,7 @@ export const AtaverseRemoteModeDock: React.FC = () => {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setApprovalStatus(data.status || 'pending');
+        setCloudMcpUnlocked(data.status === 'approved' || Boolean(data.approved));
       }
     } finally {
       setBusy(false);
@@ -183,11 +195,13 @@ export const AtaverseRemoteModeDock: React.FC = () => {
       {expanded && (
         <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ color: '#94A3B8', lineHeight: 1.4 }}>
-            Engine: Blood Core (Local DAG · No Supabase Ledger)
+            Backend: Shared Blood Core (On-Device DAG · No Supabase Ledger)
             <br />
-            Capabilities: Computer Control · Automation · Direct MCP
+            Direct MCP: <span style={{ color: '#7DD3FC' }}>{runtime.directMcpUrl}</span> (Zero Cloud Proxy)
             <br />
-            Direct MCP: <span style={{ color: '#7DD3FC' }}>{runtime.directMcpUrl}</span>
+            Agora: Participant-scoped (only your direct &amp; group chats)
+            <br />
+            Cloud MCP: {cloudMcpUnlocked ? 'Email unlocked for ChatGPT / Gemini -> Cloud MCP' : 'Approve email to unlock ChatGPT / Gemini -> Cloud MCP'}
           </div>
 
           <input
