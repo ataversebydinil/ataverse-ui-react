@@ -49,17 +49,23 @@ export interface DownloadsCatalogResponse {
   downloads: RemoteDownloadOption[];
 }
 
-const DEFAULT_REPO = 'dinilsdesktopapps/apps';
-const DEFAULT_MOBILE_REPO = 'dinilsmobileapps/apps';
-const DEFAULT_RELEASES_URL = `https://github.com/${DEFAULT_REPO}/releases`;
-const DEFAULT_CLI_URL = 'https://github.com/dinilsdesktopapps/apps/releases/download/linux-v1.2.3/install-atax-remote.sh';
-const DEFAULT_CLI_CMD = `curl -fsSL ${DEFAULT_CLI_URL} | bash`;
-const DEFAULT_MACOS_URL = 'https://github.com/dinilsdesktopapps/apps/releases/download/macos-v1.2.8/ATAX-Remote-macOS-universal.zip';
-const DEFAULT_ANDROID_URL = 'https://github.com/dinilsmobileapps/apps/releases/download/v1.3.4/atax-remote-android-v1.3.4.apk';
-const DEFAULT_ANDROID_LEGACY_URL = 'https://github.com/dinilsmobileapps/apps/releases/download/v1.3.9-legacy/atax-remote-android-legacy-v1.3.9-legacy.apk';
-const DEFAULT_IOS_URL = 'https://github.com/dinilsmobileapps/apps/releases/download/ios-v1.0.25-b25/AtaxRemoteiOS-1.0.25-b25-unsigned.ipa';
-const DEFAULT_MOBILE_PORTAL_URL = `https://github.com/${DEFAULT_MOBILE_REPO}`;
-const DEFAULT_MOBILE_RELEASES_URL = `https://github.com/${DEFAULT_MOBILE_REPO}/releases`;
+import {
+  DEFAULT_LINUX_INSTALL_COMMAND,
+  DESKTOP_RELEASES_REPO,
+  DESKTOP_RELEASES_URL,
+  MOBILE_PORTAL_URL,
+  MOBILE_RELEASES_REPO,
+  MOBILE_RELEASES_URL,
+  REMOTE_RELEASES,
+  REMOTE_RELEASES_LATEST_LABEL,
+  REMOTE_RELEASES_PUBLISHED_AT,
+} from '../config/remoteReleases';
+
+const DEFAULT_REPO = DESKTOP_RELEASES_REPO;
+const DEFAULT_MOBILE_REPO = MOBILE_RELEASES_REPO;
+const DEFAULT_RELEASES_URL = DESKTOP_RELEASES_URL;
+const DEFAULT_MOBILE_PORTAL_URL = MOBILE_PORTAL_URL;
+const DEFAULT_MOBILE_RELEASES_URL = MOBILE_RELEASES_URL;
 
 export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
   ok: true,
@@ -68,99 +74,33 @@ export const FALLBACK_CATALOG: DownloadsCatalogResponse = {
   mobileRepository: DEFAULT_MOBILE_REPO,
   mobilePortalUrl: DEFAULT_MOBILE_PORTAL_URL,
   mobileReleasesUrl: DEFAULT_MOBILE_RELEASES_URL,
-  latestVersion: 'linux-v1.2.3',
-  publishedAt: '2026-12-26T08:07:54Z',
+  latestVersion: REMOTE_RELEASES_LATEST_LABEL,
+  publishedAt: REMOTE_RELEASES_PUBLISHED_AT,
   serverUrl: typeof window !== 'undefined' ? window.location.origin : 'https://ataverse.todadjp.workers.dev',
-  downloads: [
-    {
-      id: 'macos',
-      platform: 'macOS',
-      title: 'macOS Desktop App',
-      badge: 'Universal (Intel + Apple Silicon)',
-      subtitle: 'Native macOS menu bar app with full desktop automation parity',
-      filename: 'ATAX-Remote-macOS-universal.zip',
-      downloadUrl: DEFAULT_MACOS_URL,
-      fallbackDownloadUrl: DEFAULT_CLI_URL,
-      fallbackFilename: 'install-atax-remote.sh',
-      releasesUrl: DEFAULT_RELEASES_URL,
-      manifestUrl: `https://raw.githubusercontent.com/${DEFAULT_REPO}/main/macos-latest.json`,
-      version: '1.2.8',
-      sha256: '3b39311c55cff10b368f05a6aa8287e22b451d89ec51f3c4a4e76ce04672d347',
-      sizeBytes: null,
-      available: true,
-      cliCommand: DEFAULT_CLI_CMD,
-      steps: [
-        'Download ATAX-Remote-macOS-universal.zip and extract ATAVERSE Remote.app into /Applications.',
-        'Launch ATAVERSE Remote from /Applications to pair your Mac from the menu bar.',
-      ],
-    },
-    {
-      id: 'android',
-      platform: 'Android',
-      title: 'Android App (APK)',
-      badge: 'Android 8.0+ (Legacy 5.0+ available)',
-      subtitle: `Public mobile release channel hosted in ${DEFAULT_MOBILE_REPO}`,
-      filename: 'atax-remote-android-v1.3.4.apk',
-      downloadUrl: DEFAULT_ANDROID_URL,
-      fallbackDownloadUrl: DEFAULT_ANDROID_LEGACY_URL,
-      fallbackFilename: 'atax-remote-android-legacy-v1.3.9-legacy.apk',
-      repository: DEFAULT_MOBILE_REPO,
-      portalUrl: DEFAULT_MOBILE_PORTAL_URL,
-      releasesUrl: DEFAULT_MOBILE_RELEASES_URL,
-      manifestUrl: `https://raw.githubusercontent.com/${DEFAULT_MOBILE_REPO}/main/android-latest.json`,
-      version: '1.3.4',
-      sha256: '599c3afbf0565eb723a11ef3d142b0d69f402f607922924a79fae02caaf2f0f9',
-      sizeBytes: null,
-      available: true,
-      steps: [
-        `Download the signed APK directly (or from ${DEFAULT_MOBILE_REPO} Releases).`,
-        'Open the APK on your Android device to install (enable Install unknown apps if prompted).',
-        'Launch ATAVERSE Remote and pair with your ATAVERSE server.',
-      ],
-    },
-    {
-      id: 'ios',
-      platform: 'iOS',
-      title: 'iOS App (IPA)',
-      badge: 'iOS 17.0+',
-      subtitle: `Unsigned IPA build hosted in ${DEFAULT_MOBILE_REPO}`,
-      filename: 'AtaxRemoteiOS-1.0.25-b25-unsigned.ipa',
-      downloadUrl: DEFAULT_IOS_URL,
-      repository: DEFAULT_MOBILE_REPO,
-      portalUrl: DEFAULT_MOBILE_PORTAL_URL,
-      releasesUrl: DEFAULT_MOBILE_RELEASES_URL,
-      manifestUrl: `https://raw.githubusercontent.com/${DEFAULT_MOBILE_REPO}/main/ios-latest.json`,
-      version: '1.0.25',
-      sha256: '9edf7cdd8c01fb398597ec8f2daad0a398626593e003840cf97059eae9284d46',
-      sizeBytes: null,
-      available: true,
-      steps: [
-        `Download the .ipa from ${DEFAULT_MOBILE_REPO} Releases and sideload/sign for your device.`,
-        'Launch ATAVERSE Remote and pair with your ATAVERSE server.',
-      ],
-    },
-    {
-      id: 'linux',
-      platform: 'Linux / CLI',
-      title: 'Linux & Headless CLI Installer',
-      badge: 'Bash / systemd / x86_64 & arm64',
-      subtitle: 'One-command installer for Linux servers, Raspberry Pi, or headless macOS',
-      filename: 'install-atax-remote.sh',
-      downloadUrl: DEFAULT_CLI_URL,
-      releasesUrl: DEFAULT_RELEASES_URL,
-      manifestUrl: `https://raw.githubusercontent.com/${DEFAULT_REPO}/main/linux-latest.json`,
-      version: '1.2.3',
-      sha256: '5c8d61675262919c8509dc77a3c12710965d0f51aea9476d37ab339e0abdc889',
-      sizeBytes: null,
-      available: true,
-      cliCommand: DEFAULT_CLI_CMD,
-      steps: [
-        'Run the one-line installer in your terminal or download the script.',
-        'Approve the pairing link in your browser when prompted.',
-      ],
-    },
-  ],
+  downloads: REMOTE_RELEASES.map((release) => ({
+    id: release.id,
+    platform: release.platform,
+    title: release.title,
+    badge: release.badge,
+    subtitle: release.subtitle,
+    filename: release.filename,
+    downloadUrl: release.downloadUrl,
+    fallbackDownloadUrl: release.fallbackDownloadUrl,
+    fallbackFilename: release.fallbackFilename,
+    repository: release.repository,
+    portalUrl: release.repository === MOBILE_RELEASES_REPO ? MOBILE_PORTAL_URL : undefined,
+    releasesUrl: release.repository === MOBILE_RELEASES_REPO ? MOBILE_RELEASES_URL : DESKTOP_RELEASES_URL,
+    manifestUrl: release.manifestUrl,
+    version: release.version,
+    sha256: release.sha256,
+    sizeBytes: null,
+    available: true,
+    cliCommand: release.cliCommand,
+    steps: release.steps,
+  })),
 };
+
+export { DEFAULT_LINUX_INSTALL_COMMAND };
 
 export function detectPlatformId(): 'macos' | 'android' | 'ios' | 'linux' {
   if (typeof navigator === 'undefined') return 'macos';
@@ -403,8 +343,8 @@ export function AtaxRemoteDownloadModal({ open, onClose }: AtaxRemoteDownloadMod
                 )}
 
                 {item.cliCommand && (
-                  <div className="mt-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xs bg-[var(--atax-theme-canvas-panel)] border border-[var(--atax-theme-node-border)]">
-                    <code className="text-[11px] font-mono text-[var(--atax-theme-node-text)] truncate">
+                  <div className="mt-3 flex items-start justify-between gap-2 px-3 py-2 rounded-xs bg-[var(--atax-theme-canvas-panel)] border border-[var(--atax-theme-node-border)]">
+                    <code className="min-w-0 flex-1 whitespace-pre-wrap break-all text-[11px] font-mono leading-relaxed text-[var(--atax-theme-node-text)] select-all">
                       {item.cliCommand}
                     </code>
                     <button
