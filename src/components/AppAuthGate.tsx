@@ -9,6 +9,52 @@ interface AppAuthGateProps {
   children: (auth: { onLogout: () => Promise<void> }) => React.ReactNode;
 }
 
+const RETURN_TO_STORAGE_KEY = 'ataverse_return_to';
+
+function getSafeReturnTo(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+  return trimmed;
+}
+
+function saveReturnToFromCurrentLocation() {
+  if (typeof window === 'undefined') return;
+  const path = window.location.pathname || '/';
+  const search = window.location.search || '';
+  const rawHash = window.location.hash || '';
+  const hasAuthHash =
+    rawHash.includes('access_token=') ||
+    rawHash.includes('refresh_token=') ||
+    rawHash.includes('error=');
+  const hash = hasAuthHash ? '' : rawHash;
+  const target = path + search + hash;
+  if (target === '/' || target === '/index.html') return;
+  const safe = getSafeReturnTo(target);
+  if (safe) {
+    try {
+      window.sessionStorage.setItem(RETURN_TO_STORAGE_KEY, safe);
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+  }
+}
+
+function restoreSavedReturnTo() {
+  if (typeof window === 'undefined') return;
+  try {
+    const saved = getSafeReturnTo(window.sessionStorage.getItem(RETURN_TO_STORAGE_KEY));
+    window.sessionStorage.removeItem(RETURN_TO_STORAGE_KEY);
+    if (!saved) return;
+    const current = window.location.pathname + window.location.search;
+    if (current === '/' || current === '/index.html') {
+      window.history.replaceState(null, '', saved);
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+}
+
 function GoogleIcon() {
   return (
     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -91,6 +137,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
             error?: string;
           };
           if (exchangeRes.ok && exchangeData.authenticated) {
+            restoreSavedReturnTo();
             setAuthenticated(true);
             setChecking(false);
             return;
@@ -121,6 +168,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
       setGoogleEnabled(Boolean(data?.authentication?.googleEnabled));
 
       if (data?.authentication?.authenticated) {
+        restoreSavedReturnTo();
         setAuthenticated(true);
       } else {
         // Automatically establish an operator preview session in iframe/preview environments where third-party cookies are partitioned
@@ -137,6 +185,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
           };
           if (previewRes.ok && previewData.authenticated && previewData.token) {
             window.localStorage.setItem('atax_session_token', previewData.token);
+            restoreSavedReturnTo();
             setAuthenticated(true);
             setChecking(false);
             return;
@@ -145,6 +194,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
           // Fall back to standard login screen if preview bootstrap fails
         }
 
+        saveReturnToFromCurrentLocation();
         setAuthenticated(false);
         if (!reachable && res.status >= 500) {
           setError(data?.error || 'Supabase authentication backend is currently unreachable.');
@@ -170,6 +220,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
     }
     setSigningInGoogle(true);
     setError(null);
+    saveReturnToFromCurrentLocation();
     const redirectTo = window.location.origin + window.location.pathname + window.location.search;
     const promptParam = error ? '&prompt=select_account' : '';
     window.location.href = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}${promptParam}`;
@@ -195,6 +246,7 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
         throw new Error(data.error || `Sign-in failed (HTTP ${res.status})`);
       }
       setPasskey('');
+      restoreSavedReturnTo();
       setAuthenticated(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
@@ -204,6 +256,11 @@ export function AppAuthGate({ children }: AppAuthGateProps) {
   };
 
   const handleLogout = useCallback(async () => {
+    try {
+      window.sessionStorage.removeItem(RETURN_TO_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     await fetch('/api/settings/auth/logout', {
       method: 'POST',
       credentials: 'include',
