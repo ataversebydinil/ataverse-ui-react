@@ -91,7 +91,9 @@ function readInitialUrlDeepLink() {
     };
   }
   const params = new URLSearchParams(window.location.search);
-  const rawParam = params.get('tab');
+  const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] || null;
+  const rawParam =
+    params.get('tab') || (pathSegment && pathSegment !== 'index.html' ? pathSegment : null);
   const isRemote = params.get('mode') === 'remote';
   const remoteWorkerId = params.get('workerId') || null;
   const remotePlatform = params.get('platform') || null;
