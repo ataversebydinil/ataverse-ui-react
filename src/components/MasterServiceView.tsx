@@ -46,6 +46,15 @@ import { MiniRequestNodeGraph } from './MiniRequestNodeGraph';
 import { MasterNotificationStack } from './MasterNotificationStack';
 import { MasterStickyMarkdown } from './MasterStickyMarkdown';
 import { WatchFaceAppsMenu } from './WatchFaceAppsMenu';
+import { WatchFaceAppHost } from './WatchFaceAppHost';
+import {
+  captureAppSurfaceSnapshot,
+  getBridgeEndpoints,
+  launchLocalApp,
+  wakeLocalScreen,
+  type HostedAppSession,
+  type LocalAppEntry,
+} from '../utils/localAppBridge';
 import { BaseTransparentStickyNote, BaseTransparentWidget } from './ui/BaseTransparentWidget';
 
 export interface MasterServiceViewProps {
@@ -112,6 +121,87 @@ export function MasterServiceView({
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const hydratedStickyOnceRef = useRef(false);
+
+  const bridgeEndpoints = useMemo(() => getBridgeEndpoints(isRemote), [isRemote]);
+  const [hostedApps, setHostedApps] = useState<HostedAppSession[]>([]);
+
+  const handleLaunchHostedApp = useCallback(
+    async (app: LocalAppEntry) => {
+      const existing = hostedApps.find((s) => s.app.id === app.id);
+      const sessionId = existing ? existing.id : `app-${app.id}-${Date.now()}`;
+      setHostedApps((prev) => {
+        const demoted = prev.map((s) =>
+          s.id === sessionId
+            ? { ...s, mode: 'expanded' as const, status: 'launching' as const, error: null, lastUpdatedAt: Date.now() }
+            : s.mode === 'expanded' || s.mode === 'maximized'
+              ? { ...s, mode: 'widget' as const }
+              : s,
+        );
+        if (existing) return demoted;
+        return [...demoted, { id: sessionId, app, mode: 'expanded', status: 'launching', platform: app.platform || null, lastUpdatedAt: Date.now() }];
+      });
+      try {
+        const launched = await launchLocalApp(bridgeEndpoints, app);
+        const snap = await captureAppSurfaceSnapshot(bridgeEndpoints, app).catch(() => ({ imageDataUrl: null, windowTitle: app.name }));
+        setHostedApps((prev) =>
+          prev.map((s) =>
+            s.id === sessionId
+              ? { ...s, status: 'running', pid: launched.pid ?? s.pid ?? null, instanceId: launched.instanceId ?? s.instanceId ?? null, platform: launched.platform ?? s.platform ?? null, snapshotDataUrl: snap.imageDataUrl ?? s.snapshotDataUrl ?? null, windowTitle: snap.windowTitle ?? s.windowTitle ?? app.name, lastUpdatedAt: Date.now(), error: null }
+              : s,
+          ),
+        );
+      } catch (err) {
+        setHostedApps((prev) =>
+          prev.map((s) =>
+            s.id === sessionId
+              ? { ...s, status: 'error', error: err instanceof Error ? err.message : `Failed to launch ${app.name}`, lastUpdatedAt: Date.now() }
+              : s,
+          ),
+        );
+      }
+    },
+    [bridgeEndpoints, hostedApps],
+  );
+
+  const handleRefreshHostedApp = useCallback(
+    async (sessionId: string) => {
+      const target = hostedApps.find((s) => s.id === sessionId);
+      if (!target || bridgeEndpoints.length === 0) return;
+      const snap = await captureAppSurfaceSnapshot(bridgeEndpoints, target.app).catch(() => null);
+      if (!snap) return;
+      setHostedApps((prev) =>
+        prev.map((s) =>
+          s.id === sessionId ? { ...s, snapshotDataUrl: snap.imageDataUrl ?? s.snapshotDataUrl, windowTitle: snap.windowTitle ?? s.windowTitle, lastUpdatedAt: Date.now() } : s,
+        ),
+      );
+    },
+    [bridgeEndpoints, hostedApps],
+  );
+
+  const handleMinimizeToWidget = useCallback((sessionId: string) => {
+    setHostedApps((prev) => prev.map((s) => (s.id === sessionId ? { ...s, mode: 'widget', lastUpdatedAt: Date.now() } : s)));
+  }, []);
+
+  const handleExpandFromWidget = useCallback((sessionId: string) => {
+    setHostedApps((prev) =>
+      prev.map((s) =>
+        s.id === sessionId ? { ...s, mode: 'expanded', lastUpdatedAt: Date.now() } : s.mode === 'expanded' || s.mode === 'maximized' ? { ...s, mode: 'widget' } : s,
+      ),
+    );
+  }, []);
+
+  const handleToggleMaximizeApp = useCallback((sessionId: string) => {
+    setHostedApps((prev) => prev.map((s) => (s.id === sessionId ? { ...s, mode: s.mode === 'maximized' ? 'expanded' : 'maximized' } : s)));
+  }, []);
+
+  const handleCloseHostedApp = useCallback((sessionId: string) => {
+    setHostedApps((prev) => prev.filter((s) => s.id !== sessionId));
+  }, []);
+
+  const handleWakeScreen = useCallback(() => {
+    if (bridgeEndpoints.length === 0) return;
+    void wakeLocalScreen(bridgeEndpoints).catch(() => {});
+  }, [bridgeEndpoints]);
 
   // Pull sticky notes from server/Supabase ledger on mount and refresh so notes survive reloads & deployments
   useEffect(() => {
@@ -731,7 +821,11 @@ export function MasterServiceView({
         className="absolute right-5 top-[74px] z-[30] flex items-center gap-2"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <WatchFaceAppsMenu onNavigateTab={onNavigateTab} isRemote={isRemote} />
+        <WatchFaceAppsMenu
+          onNavigateTab={onNavigateTab}
+          isRemote={isRemote}
+          onLaunchApp={(app) => void handleLaunchHostedApp(app)}
+        />
         <BaseTransparentWidget
           as="button"
           variant="seamless"
@@ -1151,6 +1245,20 @@ export function MasterServiceView({
           />
         </div>
       )}
+      {/* LAYER 4: Embedded In-App App Stage + Minimized Watch Face App Widgets */}
+      <WatchFaceAppHost
+        sessions={hostedApps}
+        onMinimizeToWidget={handleMinimizeToWidget}
+        onExpandFromWidget={handleExpandFromWidget}
+        onToggleMaximize={handleToggleMaximizeApp}
+        onRefreshSession={(id) => void handleRefreshHostedApp(id)}
+        onRelaunchSession={(id) => {
+          const target = hostedApps.find((s) => s.id === id);
+          if (target) void handleLaunchHostedApp(target.app);
+        }}
+        onWakeScreen={handleWakeScreen}
+        onCloseSession={handleCloseHostedApp}
+      />
     </div>
   );
 }
