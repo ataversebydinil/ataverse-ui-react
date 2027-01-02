@@ -1,174 +1,30 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
+import { AppWindow, LayoutGrid, RefreshCw, Search, X } from 'lucide-react';
 import type { ActiveTab } from '../types/substrate';
+import {
+  discoverLocalApps,
+  getBridgeEndpoints,
+  launchLocalApp,
+  type LocalAppEntry,
+} from '../utils/localAppBridge';
 import { BaseTransparentWidget } from './ui/BaseTransparentWidget';
-
-interface LocalAppEntry {
-  name: string;
-  bundleId?: string;
-  path?: string;
-  running?: boolean;
-}
 
 export interface WatchFaceAppsMenuProps {
   onNavigateTab?: (tab: ActiveTab) => void;
   isRemote?: boolean;
+  onLaunchApp?: (app: LocalAppEntry) => void;
 }
 
-function getBridgeEndpoints(isRemote: boolean): string[] {
-  if (typeof window === 'undefined') return [];
-  const endpoints: string[] = [];
-  const addUnique = (url: string | null | undefined) => {
-    if (!url) return;
-    const trimmed = url.trim();
-    if (!trimmed) return;
-    if (!endpoints.includes(trimmed)) endpoints.push(trimmed);
-  };
-
-  try {
-    const params = new URLSearchParams(window.location.search);
-
-    // 1. Prefer HTTPS direct_mcp tunnel first when running on an HTTPS page (avoids macOS WKWebView mixed-content "Load failed")
-    const rawDirect = (params.get('direct_mcp') || '').trim();
-    if (rawDirect && !rawDirect.includes('Binary file')) {
-      try {
-        const parsedDirect = new URL(rawDirect);
-        if (parsedDirect.protocol === 'https:' || parsedDirect.hostname === '127.0.0.1' || parsedDirect.hostname === 'localhost') {
-          const mcpUrl = parsedDirect.pathname.endsWith('/mcp')
-            ? parsedDirect.toString()
-            : `${parsedDirect.origin}/mcp`;
-          addUnique(mcpUrl);
-        }
-      } catch {
-        // ignore invalid direct_mcp
-      }
-    }
-
-    // 2. Explicit local_api loopback endpoint (http://127.0.0.1:4891)
-    const rawLocal = (params.get('local_api') || '').trim();
-    if (rawLocal) {
-      try {
-        const parsedLocal = new URL(rawLocal);
-        if (parsedLocal.hostname === '127.0.0.1' || parsedLocal.hostname === 'localhost') {
-          addUnique(`${parsedLocal.origin}/mcp`);
-        }
-      } catch {
-        // ignore invalid local_api
-      }
-    }
-  } catch {
-    // ignore URL parse errors
-  }
-
-  // 3. Default local daemon port fallback when in remote mode
-  if (isRemote && endpoints.length === 0) {
-    addUnique('http://127.0.0.1:4891/mcp');
-  }
-
-  return endpoints;
-}
-
-async function callSingleEndpoint(endpoint: string, name: string, args: Record<string, unknown> = {}) {
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: Date.now(),
-      method: 'tools/call',
-      params: { name, arguments: args },
-    }),
-  });
-  if (!res.ok) throw new Error(`Bridge HTTP ${res.status}`);
-  const data = (await res.json()) as {
-    result?: {
-      content?: Array<{ type?: string; text?: string }>;
-      structuredContent?: unknown;
-    };
-    error?: { message?: string };
-  };
-  if (data.error) throw new Error(data.error.message || 'Local bridge error');
-  if (data.result?.structuredContent) return data.result.structuredContent;
-  const text = data.result?.content?.[0]?.text;
-  if (typeof text === 'string' && text.trim()) {
-    try {
-      return JSON.parse(text);
-    } catch {
-      return { raw: text };
-    }
-  }
-  return null;
-}
-
-async function callBridgeWithFallback(endpoints: string[], name: string, args: Record<string, unknown> = {}) {
-  let lastErr: unknown = null;
-  for (const endpoint of endpoints) {
-    try {
-      return await callSingleEndpoint(endpoint, name, args);
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr instanceof Error ? lastErr : new Error('Unable to reach local apps bridge');
-}
-
-function parseLocalApps(payload: unknown): LocalAppEntry[] {
-  if (!payload || typeof payload !== 'object') return [];
-  const obj = payload as Record<string, unknown>;
-  const runningNames = new Set(
-    typeof obj.running === 'string'
-      ? obj.running.split(',').map((s) => s.trim()).filter(Boolean)
-      : Array.isArray(obj.running)
-        ? obj.running.map((s) => String(s).trim()).filter(Boolean)
-        : [],
-  );
-  const list = Array.isArray(obj.apps)
-    ? obj.apps
-    : Array.isArray(obj.items)
-      ? obj.items
-      : Array.isArray(obj.installed)
-        ? obj.installed
-        : Array.isArray(payload)
-          ? payload
-          : [];
-  const out: LocalAppEntry[] = [];
-  const seen = new Set<string>();
-  for (const item of list) {
-    if (typeof item === 'string' && item.trim()) {
-      const clean = item.trim();
-      const key = clean.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ name: clean, running: runningNames.has(clean) });
-    } else if (item && typeof item === 'object') {
-      const rec = item as Record<string, unknown>;
-      const name = String(rec.name || rec.appName || rec.title || '').trim();
-      if (!name) continue;
-      const key = name.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({
-        name,
-        bundleId: typeof rec.bundleId === 'string' ? rec.bundleId : undefined,
-        path: typeof rec.path === 'string' ? rec.path : undefined,
-        running: typeof rec.running === 'boolean' ? rec.running : runningNames.has(name),
-      });
-    }
-  }
-  out.sort((a, b) => {
-    if (Boolean(a.running) !== Boolean(b.running)) return a.running ? -1 : 1;
-    return a.name.localeCompare(b.name);
-  });
-  return out.slice(0, 60);
-}
-
-export function WatchFaceAppsMenu({ isRemote = false }: WatchFaceAppsMenuProps) {
+export function WatchFaceAppsMenu({
+  isRemote = false,
+  onLaunchApp,
+}: WatchFaceAppsMenuProps) {
   const [open, setOpen] = useState(false);
   const [localApps, setLocalApps] = useState<LocalAppEntry[]>([]);
   const [query, setQuery] = useState('');
   const [loadingApps, setLoadingApps] = useState(false);
   const [appsError, setAppsError] = useState<string | null>(null);
-  const [launchingName, setLaunchingName] = useState<string | null>(null);
+  const [launchingId, setLaunchingId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const endpoints = useMemo(() => getBridgeEndpoints(isRemote), [isRemote]);
@@ -182,8 +38,8 @@ export function WatchFaceAppsMenu({ isRemote = false }: WatchFaceAppsMenuProps) 
     setLoadingApps(true);
     setAppsError(null);
     try {
-      const result = await callBridgeWithFallback(endpoints, 'ataverse_app_list', {});
-      setLocalApps(parseLocalApps(result));
+      const apps = await discoverLocalApps(endpoints);
+      setLocalApps(apps);
     } catch (err) {
       setAppsError(err instanceof Error ? err.message : 'Unable to reach local apps bridge');
       setLocalApps([]);
@@ -219,25 +75,29 @@ export function WatchFaceAppsMenu({ isRemote = false }: WatchFaceAppsMenuProps) 
   const filteredApps = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return localApps;
-    return localApps.filter((app) => app.name.toLowerCase().includes(q));
+    return localApps.filter(
+      (app) =>
+        app.name.toLowerCase().includes(q) ||
+        app.id.toLowerCase().includes(q),
+    );
   }, [localApps, query]);
 
-  const handleLaunchLocalApp = async (app: LocalAppEntry) => {
+  const handleSelectLocalApp = async (app: LocalAppEntry) => {
+    if (onLaunchApp) {
+      setOpen(false);
+      onLaunchApp(app);
+      return;
+    }
     if (endpoints.length === 0) return;
-    setLaunchingName(app.name);
+    setLaunchingId(app.id);
     setAppsError(null);
     try {
-      await callBridgeWithFallback(endpoints, 'ataverse_app_launch', {
-        app: app.name,
-        name: app.name,
-        ...(app.bundleId ? { bundle_id: app.bundleId } : {}),
-        ...(app.path ? { path: app.path } : {}),
-      });
+      await launchLocalApp(endpoints, app);
       setOpen(false);
     } catch (err) {
       setAppsError(err instanceof Error ? err.message : `Failed to launch ${app.name}`);
     } finally {
-      setLaunchingName(null);
+      setLaunchingId(null);
     }
   };
 
@@ -329,11 +189,11 @@ export function WatchFaceAppsMenu({ isRemote = false }: WatchFaceAppsMenuProps) 
             <div data-allow-scroll="true" className="flex flex-col gap-1 overflow-y-auto pr-0.5">
               {filteredApps.map((app) => (
                 <button
-                  key={`${app.bundleId || app.path || app.name}`}
+                  key={`${app.id}-${app.name}`}
                   type="button"
                   role="menuitem"
-                  disabled={launchingName === app.name}
-                  onClick={() => void handleLaunchLocalApp(app)}
+                  disabled={launchingId === app.id}
+                  onClick={() => void handleSelectLocalApp(app)}
                   className="flex items-center justify-between rounded-md px-2 py-1.5 text-left text-xs text-white/90 hover:bg-white/10 disabled:opacity-50 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -345,7 +205,7 @@ export function WatchFaceAppsMenu({ isRemote = false }: WatchFaceAppsMenuProps) 
                     />
                     <span className="truncate">{app.name}</span>
                   </span>
-                  <ExternalLink className="h-3 w-3 shrink-0 text-white/40" aria-hidden="true" />
+                  <AppWindow className="h-3 w-3 shrink-0 text-sky-300/70" aria-hidden="true" />
                 </button>
               ))}
             </div>
