@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { AtaverseRemoteModeDock } from './components/AtaverseRemoteModeDock';
 import { installAtaxFetchObserver } from './utils/ataxRequestTracker';
 import './index.css';
 
@@ -41,6 +40,7 @@ function installAtaverseRemoteAgoraScopeInterceptor(): void {
             ''
           ).trim().toLowerCase();
           const workerId = (
+            params.get('workerId') ||
             scopeObj?.workerId ||
             window.localStorage.getItem('ataverse_remote_worker_id') ||
             ''
@@ -81,6 +81,5 @@ installAtaverseRemoteAgoraScopeInterceptor();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
-    <AtaverseRemoteModeDock />
   </React.StrictMode>
 );
