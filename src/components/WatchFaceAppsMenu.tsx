@@ -101,17 +101,25 @@ async function callLocalBridgeTool(localApi: string, name: string, args: Record<
 function parseLocalApps(payload: unknown): LocalAppEntry[] {
   if (!payload || typeof payload !== 'object') return [];
   const obj = payload as Record<string, unknown>;
+  const runningNames = new Set(
+    typeof obj.running === 'string'
+      ? obj.running.split(',').map((s) => s.trim()).filter(Boolean)
+      : [],
+  );
   const list = Array.isArray(obj.apps)
     ? obj.apps
     : Array.isArray(obj.items)
       ? obj.items
-      : Array.isArray(payload)
-        ? payload
-        : [];
+      : Array.isArray(obj.installed)
+        ? obj.installed
+        : Array.isArray(payload)
+          ? payload
+          : [];
   const out: LocalAppEntry[] = [];
   for (const item of list) {
     if (typeof item === 'string' && item.trim()) {
-      out.push({ name: item.trim() });
+      const clean = item.trim();
+      out.push({ name: clean, running: runningNames.has(clean) });
     } else if (item && typeof item === 'object') {
       const rec = item as Record<string, unknown>;
       const name = String(rec.name || rec.appName || rec.title || '').trim();
@@ -120,7 +128,7 @@ function parseLocalApps(payload: unknown): LocalAppEntry[] {
         name,
         bundleId: typeof rec.bundleId === 'string' ? rec.bundleId : undefined,
         path: typeof rec.path === 'string' ? rec.path : undefined,
-        running: typeof rec.running === 'boolean' ? rec.running : undefined,
+        running: typeof rec.running === 'boolean' ? rec.running : runningNames.has(name),
       });
     }
   }
@@ -186,6 +194,7 @@ export function WatchFaceAppsMenu({ onNavigateTab, isRemote = false }: WatchFace
     setAppsError(null);
     try {
       await callLocalBridgeTool(localApi, 'ataverse_app_launch', {
+        app: app.name,
         name: app.name,
         ...(app.bundleId ? { bundle_id: app.bundleId } : {}),
         ...(app.path ? { path: app.path } : {}),
