@@ -45,6 +45,7 @@ import { AnalogClockFace } from './AnalogClockFace';
 import { MiniRequestNodeGraph } from './MiniRequestNodeGraph';
 import { MasterNotificationStack } from './MasterNotificationStack';
 import { MasterStickyMarkdown } from './MasterStickyMarkdown';
+import { WatchFaceAppsMenu } from './WatchFaceAppsMenu';
 import { BaseTransparentStickyNote, BaseTransparentWidget } from './ui/BaseTransparentWidget';
 
 export interface MasterServiceViewProps {
@@ -724,12 +725,13 @@ export function MasterServiceView({
         }}
       />
 
-      {/* Subtle transparent UI Lock / Unlock button for clock face widgets */}
+      {/* Subtle transparent Apps menu + UI Lock / Unlock button for clock face widgets */}
       <div
         data-master-ui="true"
-        className="absolute right-5 top-[74px] z-[30]"
+        className="absolute right-5 top-[74px] z-[30] flex items-center gap-2"
         onPointerDown={(e) => e.stopPropagation()}
       >
+        <WatchFaceAppsMenu onNavigateTab={onNavigateTab} isRemote={isRemote} />
         <BaseTransparentWidget
           as="button"
           variant="seamless"
